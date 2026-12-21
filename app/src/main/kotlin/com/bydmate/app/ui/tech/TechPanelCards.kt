@@ -56,14 +56,16 @@ internal fun BatteryNowCard(state: TechPanelUiState, onHint: (String) -> Unit, m
             valueColor = if (state.soh != null) AccentGreen else TextPrimary,
             hintKey = "soh", onHint = onHint,
         )
+        // The car reports only the coldest and the warmest cell; each gets its own row and colour.
         TechRow(
-            stringResource(R.string.battery_health_bat_temp_label),
-            state.batTemp?.let { avg ->
-                state.batTempRange
-                    ?.let { (min, max) -> stringResource(R.string.tech_value_temp_range, avg, min, max) }
-                    ?: stringResource(R.string.tech_value_temp, avg)
-            } ?: DASH,
-            valueColor = batTempColor(state.batTemp),
+            stringResource(R.string.tech_label_bat_temp_min),
+            state.batTempMin?.let { stringResource(R.string.tech_value_temp, it) } ?: DASH,
+            valueColor = batTempColor(state.batTempMin),
+        )
+        TechRow(
+            stringResource(R.string.tech_label_bat_temp_max),
+            state.batTempMax?.let { stringResource(R.string.tech_value_temp, it) } ?: DASH,
+            valueColor = batTempColor(state.batTempMax),
         )
         TechRow(
             stringResource(R.string.tech_label_hv_voltage),

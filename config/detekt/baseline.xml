@@ -539,6 +539,7 @@
     <ID>TooGenericExceptionThrown:UpdateChecker.kt$UpdateChecker$throw Exception(appStrings.get(R.string.update_download_error, reason))</ID>
     <ID>TooGenericExceptionThrown:VoiceControllerSafetyTest.kt$VoiceControllerSafetyTest.FailingContinuousAsr$throw RuntimeException("boom")</ID>
     <ID>TooGenericExceptionThrown:VoiceControllerSessionTest.kt$VoiceControllerSessionTest.FailingContinuousAsr$throw RuntimeException("gigaam decode failed")</ID>
+    <ID>TooManyFunctions:AcPreset.kt$AcPresets</ID>
     <ID>TooManyFunctions:ActionDefBuilders.kt$com.bydmate.app.ui.automation.ActionDefBuilders.kt</ID>
     <ID>TooManyFunctions:ActionDispatcher.kt$ActionDispatcher</ID>
     <ID>TooManyFunctions:ActionDispatcher.kt$ActionDispatcher$Companion</ID>

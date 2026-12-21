@@ -140,7 +140,8 @@ object WidgetController {
     private var sessionStartedAtState = mutableStateOf<Long?>(null)
     private var tripDistanceKmState = mutableStateOf<Double?>(null)
     private var insideTempState = mutableStateOf<Int?>(null)
-    private var batTempState = mutableStateOf<Int?>(null)
+    private var batTempMinState = mutableStateOf<Int?>(null)
+    private var batTempMaxState = mutableStateOf<Int?>(null)
     private var voltsState = mutableStateOf<Double?>(null)
     private var hybridState = mutableStateOf(WidgetHybrid())
     private var alphaState = mutableStateOf(1.0f)
@@ -229,7 +230,8 @@ object WidgetController {
                     sessionStartedAt = sessionStartedAtState.value,
                     tripDistanceKm = tripDistanceKmState.value,
                     insideTemp = insideTempState.value,
-                    batTemp = batTempState.value,
+                    batTempMin = batTempMinState.value,
+                    batTempMax = batTempMaxState.value,
                     voltage12v = voltsState.value,
                     alpha = alphaState.value,
                     scaleFactor = scaleState.value,
@@ -430,7 +432,8 @@ object WidgetController {
                 socState.value = snap.data?.soc
                 rangeState.value = snap.range
                 insideTempState.value = snap.data?.insideTemp
-                batTempState.value = snap.data?.avgBatTemp
+                batTempMinState.value = snap.data?.minBatTemp
+                batTempMaxState.value = snap.data?.maxBatTemp
                 voltsState.value = snap.data?.voltage12v
                 hybridState.value = hybridState.value.withData(snap.data)
                 sessionStartedAtState.value = snap.sessionStartedAt

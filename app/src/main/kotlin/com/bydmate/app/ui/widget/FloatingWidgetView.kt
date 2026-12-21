@@ -80,7 +80,7 @@ import kotlinx.coroutines.delay
  * Row 1 (top, service, three equal slots):
  *   left — trip duration (⏱), center — trip distance (🗺 route), right — range per 1% SOC (km/%). 13sp.
  * Row 2 (center, main): SOC% (18sp, status color) · range km (28sp bold white) · consumption + trend (18sp).
- * Row 3 (bottom, service): cabin temp (🚗), battery temperature (🔋), 12V (⚡) — 13sp.
+ * Row 3 (bottom, service): cabin temp (🚗), battery coldest/warmest cell (🔋 min°/max°), 12V (⚡) — 13sp.
  *
  * Icons are muted gray, values are white in service rows. Km is always white
  * regardless of SOC status (only the border + SOC % + trend text colorize).
@@ -97,7 +97,8 @@ fun FloatingWidgetView(
     sessionStartedAt: Long?,
     tripDistanceKm: Double?,
     insideTemp: Int?,
-    batTemp: Int?,
+    batTempMin: Int?,
+    batTempMax: Int?,
     voltage12v: Double?,
     alpha: Float,
     scaleFactor: Float = 1.0f,
@@ -167,7 +168,11 @@ fun FloatingWidgetView(
                 fuelRangeKm = if (showFuel) fuelRangeKm else null, showFuel = showFuel,
             )
             WidgetDivider()
-            RowService(insideTemp = insideTemp, batTemp = batTemp, voltage12v = voltage12v)
+            RowService(
+                insideTemp = insideTemp,
+                batTempText = widgetBatTempText(batTempMin, batTempMax),
+                voltage12v = voltage12v,
+            )
         }
     }
 }
@@ -366,7 +371,7 @@ private fun RowTrip(
 @Composable
 private fun RowService(
     insideTemp: Int?,
-    batTemp: Int?,
+    batTempText: String,
     voltage12v: Double?,
 ) {
     val context = LocalContext.current
@@ -376,7 +381,7 @@ private fun RowService(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconText(icon = Icons.Outlined.DirectionsCar, text = insideTemp?.let { "$it°" } ?: "—")
-        IconText(icon = Icons.Outlined.Battery6Bar, text = batTemp?.let { "$it°" } ?: "—")
+        IconText(icon = Icons.Outlined.Battery6Bar, text = batTempText)
         IconText(icon = Icons.Outlined.Bolt, text = voltage12v?.let {
             context.getString(R.string.widget_voltage_value, it)
         } ?: "—")
@@ -443,6 +448,17 @@ internal fun widgetKmPerPercent(rangeKm: Double?, soc: Int?): Double? {
     if (rangeKm == null || soc == null || soc <= 0) return null
     if (rangeKm.isNaN() || rangeKm.isInfinite() || rangeKm < 0.0) return null
     return rangeKm / soc
+}
+
+/**
+ * Bottom middle slot: the coldest and the warmest cell as the car reports them, "min°/max°".
+ * Both stay shown even when equal, so the slot never reads as a single averaged number.
+ */
+internal fun widgetBatTempText(min: Int?, max: Int?): String = when {
+    min != null && max != null -> "$min°/$max°"
+    min != null -> "$min°"
+    max != null -> "$max°"
+    else -> "—"
 }
 
 /** The fuel slots replace km/% and the consumption only on a confirmed hybrid. */

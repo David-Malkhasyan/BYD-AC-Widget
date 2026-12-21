@@ -1799,7 +1799,8 @@
     <string name="tech_value_deg">%1$d°</string>
     <!-- %1$d = degrees celsius -->
     <string name="tech_value_temp">%1$d°C</string>
-    <string name="tech_value_temp_range">%1$d°C (%2$d…%3$d)</string>
+    <string name="tech_label_bat_temp_min">темп. батареи мин</string>
+    <string name="tech_label_bat_temp_max">темп. батареи макс</string>
     <!-- %1$d = percent -->
     <string name="tech_value_percent">%1$d%%</string>
     <!-- %1$.2f = bar -->

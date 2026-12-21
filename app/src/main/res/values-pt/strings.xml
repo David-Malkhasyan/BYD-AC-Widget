@@ -1638,7 +1638,8 @@
     <string name="tech_value_percent_per_hour">%1$.2f %%/h</string>
     <string name="tech_value_deg">%1$d°</string>
     <string name="tech_value_temp">%1$d°C</string>
-    <string name="tech_value_temp_range">%1$d°C (%2$d…%3$d)</string>
+    <string name="tech_label_bat_temp_min">temp. da bateria mín</string>
+    <string name="tech_label_bat_temp_max">temp. da bateria máx</string>
     <string name="tech_value_percent">%1$d%%</string>
     <string name="tech_value_tyre_pressure">%1$.2f bar</string>
     <string name="tech_value_cell_scale">%1$.2f V</string>

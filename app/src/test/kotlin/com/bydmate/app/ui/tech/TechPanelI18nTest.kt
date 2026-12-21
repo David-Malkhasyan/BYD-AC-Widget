@@ -41,8 +41,23 @@ class TechPanelI18nTest {
         assertEquals("576 Вт", get("ru", R.string.tech_value_watt, 576))
         assertEquals("2,00 %/ч", get("ru", R.string.tech_value_percent_per_hour, 2.0))
         assertEquals("2.00 %/h", get("en", R.string.tech_value_percent_per_hour, 2.0))
-        assertEquals("23°C (21…25)", get("ru", R.string.tech_value_temp_range, 23, 21, 25))
-        assertEquals("-3°C (-5…-1)", get("en", R.string.tech_value_temp_range, -3, -5, -1))
+        assertEquals("21°C", get("ru", R.string.tech_value_temp, 21))
+        assertEquals("-5°C", get("en", R.string.tech_value_temp, -5))
+    }
+
+    /** The coldest and the warmest cell get their own rows, labelled in every language. */
+    @Test fun battery_temp_min_and_max_rows_are_translated() {
+        assertEquals("темп. батареи мин", get("ru", R.string.tech_label_bat_temp_min))
+        assertEquals("темп. батареи макс", get("ru", R.string.tech_label_bat_temp_max))
+        assertEquals("battery temp. min", get("en", R.string.tech_label_bat_temp_min))
+        assertEquals("battery temp. max", get("en", R.string.tech_label_bat_temp_max))
+        for (id in listOf(R.string.tech_label_bat_temp_min, R.string.tech_label_bat_temp_max)) {
+            val ru = get("ru", id)
+            for (l in listOf("be", "en", "pl", "pt", "zh")) {
+                assertFalse("not translated to $l", get(l, id) == ru)
+            }
+        }
+        assertFalse(get("zh", R.string.tech_label_bat_temp_min) == get("zh", R.string.tech_label_bat_temp_max))
     }
 
     /** All ten hints must be present and non-Russian in en/zh. */
