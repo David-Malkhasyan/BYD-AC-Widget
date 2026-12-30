@@ -49,9 +49,7 @@ import com.bydmate.app.domain.tracker.TripState
 import com.bydmate.app.domain.tracker.TripTracker
 import com.bydmate.app.domain.calculator.BigNumberCalculator
 import com.bydmate.app.domain.calculator.ConsumptionAggregator
-import com.bydmate.app.domain.calculator.LiveTripBuffer
 import com.bydmate.app.domain.calculator.OdometerConsumptionBuffer
-import com.bydmate.app.domain.calculator.RangeAvgSource
 import com.bydmate.app.domain.calculator.SocInterpolator
 import com.bydmate.app.domain.calculator.RangeCalculator
 import com.bydmate.app.domain.calculator.RangeEstimate
@@ -92,7 +90,6 @@ class TrackingService : Service(), LocationListener {
     @Inject lateinit var networkAvailableMonitor: com.bydmate.app.data.automation.NetworkAvailableMonitor
     @Inject lateinit var alicePollingManager: AlicePollingManager
     @Inject lateinit var odometerBuffer: OdometerConsumptionBuffer
-    @Inject lateinit var liveTripBuffer: LiveTripBuffer
     @Inject lateinit var socInterpolator: SocInterpolator
     @Inject lateinit var rangeCalculator: RangeCalculator
     @Inject lateinit var autoserviceDetector: com.bydmate.app.data.charging.AutoserviceChargingDetector
@@ -162,6 +159,8 @@ class TrackingService : Service(), LocationListener {
     // mid-trip drops baseline so big-number falls back to lastTripAvg until the
     // next 500 m of post-restart driving (acceptable plus-minus per v2.5.2 spec).
     @Volatile private var sessionStartTotalElecKwh: Double? = null
+    // SOC at session-start, %. That minus the current SOC = battery % used on this trip.
+    @Volatile private var sessionStartSoc: Int? = null
 
     // Cached lastTripAvg (kWh/100km) for BigNumberCalculator. Refreshed on
     // session end and on service start. Null when no eligible trip in DB.
@@ -395,6 +394,14 @@ class TrackingService : Service(), LocationListener {
         private val _tripKwhConsumed = MutableStateFlow<Double?>(null)
         val tripKwhConsumed: StateFlow<Double?> = _tripKwhConsumed
 
+        /** Battery % used on the live trip (session-start SOC minus current SOC).
+         *  Null when idle, data unready or the SOC is above the start (charged on the go). */
+        private val _tripSocUsed = MutableStateFlow<Int?>(null)
+        val tripSocUsed: StateFlow<Int?> = _tripSocUsed
+
+        internal fun tripSocUsed(startSoc: Int?, soc: Int?): Int? =
+            if (startSoc == null || soc == null) null else (startSoc - soc).takeIf { it >= 0 }
+
         private val _lastLocation = MutableStateFlow<Location?>(null)
         val lastLocation: StateFlow<Location?> = _lastLocation
 
@@ -596,6 +603,7 @@ class TrackingService : Service(), LocationListener {
         // the first polling tick overwrites it.
         _tripDistanceKm.value = null
         _tripKwhConsumed.value = null
+        _tripSocUsed.value = null
 
         // Restore widget session anchor if the process was killed mid-trip.
         // Aggregator will resume cumulative mode on its first post-restart tick
@@ -624,6 +632,7 @@ class TrackingService : Service(), LocationListener {
                 // the window has a gap and km/kWh live contribution is suppressed.
                 sessionStartMileageKm = restored.mileageStartKm
                 sessionStartTotalElecKwh = restored.elecStartKwh
+                sessionStartSoc = restored.socStart
                 val baselinesOk = restored.mileageStartKm != null && restored.elecStartKwh != null
                 restoredBaselinesOk = baselinesOk
                 Log.i(TAG, "Restored session: startedAt=${restored.sessionStartedAt}, " +
@@ -1079,6 +1088,7 @@ class TrackingService : Service(), LocationListener {
                 _sessionStartedAt.value = now
                 sessionStartMileageKm = data.mileage
                 sessionStartTotalElecKwh = data.totalElecConsumption
+                sessionStartSoc = data.soc
                 _liveWholeSession.value = true
                 lastSessionRepository.onSessionStart(
                     soc = data.soc, ts = now, exteriorTemp = data.exteriorTemp)
@@ -1086,7 +1096,7 @@ class TrackingService : Service(), LocationListener {
                     "(powerOn=$powerOn, driving=$driving, mileageStart=${data.mileage}, " +
                     "totalElecStart=${data.totalElecConsumption}, extTemp=${data.exteriorTemp})")
             } else {
-                // Lazy-init both baselines if DiPars was unready at the exact session-start tick.
+                // Lazy-init the baselines if DiPars was unready at the exact session-start tick.
                 // For a restored session whose baselines were missing, _liveWholeSession is already
                 // false and must NOT be lifted here: the gap in coverage persists until session end.
                 // For a fresh session, _liveWholeSession is already true; no change needed.
@@ -1096,6 +1106,7 @@ class TrackingService : Service(), LocationListener {
                 if (sessionStartTotalElecKwh == null && data.totalElecConsumption != null) {
                     sessionStartTotalElecKwh = data.totalElecConsumption
                 }
+                sessionStartSoc = sessionStartSoc ?: data.soc
             }
             // Persist the live SOC (the same value already read for ABRP and the
             // widget) as the running session end on every active tick, so a hard
@@ -1116,9 +1127,11 @@ class TrackingService : Service(), LocationListener {
                 _sessionStartedAt.value = null
                 sessionStartMileageKm = null
                 sessionStartTotalElecKwh = null
+                sessionStartSoc = null
                 _liveWholeSession.value = true   // reset for next fresh session
                 _tripDistanceKm.value = null
                 _tripKwhConsumed.value = null
+                _tripSocUsed.value = null
                 sessionPersistence.clear()
                 // Refresh cached last-trip-avg so the post-end widget shows the trip we just closed.
                 serviceScope.launch {
@@ -1152,11 +1165,8 @@ class TrackingService : Service(), LocationListener {
             "socCarry=${"%.3f".format(carry)} kWh, " +
             "powerState=${data.powerState}")
 
-        val liveAvg = liveTripBuffer.avgOverLastKm(RangeAvgSource.LIVE_WINDOW_KM)
-        val liveSessionKm = liveTripBuffer.sessionKm()
-        Log.i(TAG, "Range live: sessionKm=${"%.1f".format(liveSessionKm)}, " +
-            "liveAvg=${liveAvg?.let { "%.1f".format(it) } ?: "—"} kWh/100, " +
-            "samples=${liveTripBuffer.sampleCount()}")
+        Log.i(TAG, "Range: avg100km=${"%.1f".format(odometerBuffer.rangeAvgConsumption())} kWh/100, " +
+            "bmsRemain=${data.batteryRemainKwh} kWh, soc=${data.soc}")
 
         maybeRearmNotificationListenerGrant(now)
     }
@@ -1520,11 +1530,6 @@ class TrackingService : Service(), LocationListener {
                     )
                     // Odometer at the finish of energydata trips (HistoryImporter matches them).
                     odometerMarks.onReading(data.mileage, nowMs)
-                    liveTripBuffer.onSample(
-                        mileage = data.mileage,
-                        totalElec = data.totalElecConsumption,
-                        sessionId = sessionId,
-                    )
                     socInterpolator.onSample(
                         soc = data.soc,
                         totalElecKwh = data.totalElecConsumption,
@@ -1571,6 +1576,7 @@ class TrackingService : Service(), LocationListener {
                             soc = data.soc,
                             totalElecKwh = data.totalElecConsumption,
                             batteryTempC = data.avgBatTemp,
+                            remainKwh = data.batteryRemainKwh,
                         )
                         logRangeIfChanged(rangeEstimate, data.soc, data.totalElecConsumption)
                         rangeEstimate?.rangeKm
@@ -1578,6 +1584,7 @@ class TrackingService : Service(), LocationListener {
 
                     _tripDistanceKm.value = tripDistance
                     _tripKwhConsumed.value = tripKwhConsumed
+                    _tripSocUsed.value = tripSocUsed(sessionStartSoc, data.soc)
 
                     sessionId?.let {
                         sessionPersistence.save(
@@ -1585,6 +1592,7 @@ class TrackingService : Service(), LocationListener {
                             sessionLastActiveTs,
                             sessionStartMileageKm,
                             sessionStartTotalElecKwh,
+                            sessionStartSoc,
                         )
                     }
 

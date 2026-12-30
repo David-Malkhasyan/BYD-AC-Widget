@@ -599,7 +599,7 @@ class AgentTools @Inject constructor(
             putIf("mileage_ev_km", d.mileageEvKm)
         }
         // Every figure below is SOC x capacity, so a DM-i gets none of them.
-        if (!hybrid) runCatchingCancellable { rangeCalculator.estimateDetailed(d.soc, d.totalElecConsumption, d.avgBatTemp) }
+        if (!hybrid) runCatchingCancellable { rangeCalculator.estimateDetailed(d.soc, d.totalElecConsumption, d.avgBatTemp, d.batteryRemainKwh) }
             .getOrNull()?.let { est ->
                 o.put("range_km", est.rangeKm.roundToInt())
                 o.put("battery_capacity_kwh", est.capacityKwh)
@@ -1255,7 +1255,7 @@ class AgentTools @Inject constructor(
         val gps = locationProvider() ?: return null
         val d = gate.vehicleSnapshot() ?: return null
         val rangeKm = runCatchingCancellable {
-            rangeCalculator.estimate(d.soc, d.totalElecConsumption, d.avgBatTemp)
+            rangeCalculator.estimate(d.soc, d.totalElecConsumption, d.avgBatTemp, d.batteryRemainKwh)
         }.getOrNull() ?: return null
         val straightKm = PlaceGeometry.distanceMeters(gps.first, gps.second, lat, lon) / 1000.0
         val distanceKm = (straightKm * ROAD_FACTOR).roundToInt()
@@ -1308,7 +1308,7 @@ class AgentTools @Inject constructor(
         val track = runCatchingCancellable { recentTrackProvider() }.getOrDefault(emptyList())
         val course = TravelCourse.of(track)
         val d = gate.vehicleSnapshot()
-        val rangeKm = d?.let { runCatchingCancellable { rangeCalculator.estimate(it.soc, it.totalElecConsumption, it.avgBatTemp) }.getOrNull() }
+        val rangeKm = d?.let { runCatchingCancellable { rangeCalculator.estimate(it.soc, it.totalElecConsumption, it.avgBatTemp, it.batteryRemainKwh) }.getOrNull() }
         val session = sessionProvider()
         val destination = routeDestination
             ?.takeIf { session != null && it.session == session }
@@ -1595,7 +1595,7 @@ class AgentTools @Inject constructor(
         val d = gate.vehicleSnapshot()
             ?: return """{"error":"нет данных с машины (нет связи или машина спит)"}"""
         val rangeKm = runCatchingCancellable {
-            rangeCalculator.estimate(d.soc, d.totalElecConsumption, d.avgBatTemp)
+            rangeCalculator.estimate(d.soc, d.totalElecConsumption, d.avgBatTemp, d.batteryRemainKwh)
         }.getOrNull()
             ?: return """{"error":"не хватает данных для оценки запаса хода (нужен пробег с учётом расхода)"}"""
         return JSONObject()
@@ -1653,7 +1653,7 @@ class AgentTools @Inject constructor(
             val routeEst: RangeEstimate? = gate.vehicleSnapshot()?.let { d ->
                 put("soc", d.soc)
                 val e = runCatchingCancellable {
-                    rangeCalculator.estimateDetailed(d.soc, d.totalElecConsumption, d.avgBatTemp)
+                    rangeCalculator.estimateDetailed(d.soc, d.totalElecConsumption, d.avgBatTemp, d.batteryRemainKwh)
                 }.getOrNull()
                 e?.let { put("range_km", it.rangeKm.roundToInt()) }
                 e

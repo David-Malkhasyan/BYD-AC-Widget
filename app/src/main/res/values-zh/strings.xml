@@ -96,7 +96,7 @@
     <string name="settings_range_calc_method_label">计算方法</string>
     <string name="settings_range_calc_auto">自动</string>
     <string name="settings_range_calc_manual">手动</string>
-    <string name="settings_range_calc_method_desc">“自动”：按行程历史和当前能耗计算。“手动”：按您自己的能耗表，随电池温度变化。</string>
+    <string name="settings_range_calc_method_desc">“自动”：按电池剩余电量和最近 100 公里的能耗计算。“手动”：按您自己的能耗表，随电池温度变化。</string>
     <string name="settings_range_calc_edit_table_button">能耗表</string>
     <string name="settings_range_calc_edit_table_desc">5 个点：电池温度 → 能耗（可选：100% 电量下的续航里程）</string>
     <string name="range_table_dialog_title">按电池温度的能耗表</string>
@@ -553,6 +553,8 @@
     <string name="widget_duration_hours">%1$d小时 %2$d分</string>
     <string name="widget_duration_minutes">%1$d 分钟</string>
     <string name="widget_trip_km_value">%1$.1f 公里</string>
+    <string name="widget_trip_km_whole">%1$.0f 公里</string>
+    <string name="widget_trip_kwh_value">%1$.1fkWh</string>
     <string name="widget_voltage_value">%1$.1f V</string>
     <string name="widget_toast_hidden">小组件已隐藏。打开 BYDMate 即可恢复。</string>
     <string name="widget_button_no_rules">按钮 %1$d 没有规则</string>

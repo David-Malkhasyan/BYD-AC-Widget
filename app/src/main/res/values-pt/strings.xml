@@ -188,7 +188,7 @@
     <string name="settings_range_calc_method_label">Método de cálculo</string>
     <string name="settings_range_calc_auto">Automático</string>
     <string name="settings_range_calc_manual">Manual</string>
-    <string name="settings_range_calc_method_desc">\"Automático\" usa o histórico de viagens e o consumo atual. \"Manual\" usa a sua própria tabela de consumo em função da temperatura da bateria.</string>
+    <string name="settings_range_calc_method_desc">\"Automático\" usa a energia restante na bateria e o consumo dos últimos 100 km. \"Manual\" usa a sua própria tabela de consumo em função da temperatura da bateria.</string>
     <string name="settings_range_calc_edit_table_button">Tabela de consumo</string>
     <string name="settings_range_calc_edit_table_desc">5 pontos: temperatura da bateria → consumo (e, opcionalmente, a autonomia com 100% de carga)</string>
     <string name="range_table_dialog_title">Tabela de consumo por temperatura da bateria</string>
@@ -605,6 +605,8 @@
     <string name="widget_duration_hours">%1$dh %2$dmin</string>
     <string name="widget_duration_minutes">%1$d min</string>
     <string name="widget_trip_km_value">%1$.1f km</string>
+    <string name="widget_trip_km_whole">%1$.0f km</string>
+    <string name="widget_trip_kwh_value">%1$.1fkWh</string>
     <string name="widget_km_per_percent">%1$.1f</string>
     <string name="widget_voltage_value">%1$.1f V</string>
     <string name="widget_toast_hidden">Widget oculto. Abra o BYDMate - ele retornará.</string>

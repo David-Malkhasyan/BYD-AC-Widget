@@ -32,6 +32,31 @@ class RangeCalculatorTest {
         assertEquals(202.5, c.estimate(soc = 50, totalElecKwh = 1500.0)!!, 0.5)
     }
 
+    @Test fun `the battery's own remaining energy beats the capacity setting`() = runBlocking {
+        val c = newCalc(capacity = 72.9, recentAvg = 18.0)
+        // 27 kWh at 50% is a 54 kWh pack, whatever the settings say: 27 / 18 x 100 = 150 km
+        assertEquals(150.0, c.estimate(soc = 50, totalElecKwh = 1500.0, remainKwh = 27.0)!!, 0.01)
+        // ... and a bigger one than the settings say: 45 / 18 x 100 = 250 km
+        assertEquals(250.0, c.estimate(soc = 50, totalElecKwh = 1500.0, remainKwh = 45.0)!!, 0.01)
+    }
+
+    @Test fun `a remaining energy no real pack could have is ignored`() = runBlocking {
+        val c = newCalc(capacity = 72.9, recentAvg = 18.0)
+        for (bad in listOf(0.0, -1.0, 3.0, 400.0, Double.NaN)) {
+            assertEquals("remain $bad", 202.5, c.estimate(50, 1500.0, remainKwh = bad)!!, 0.01)
+        }
+    }
+
+    @Test fun `near empty the lower figure wins`() = runBlocking {
+        val c = newCalc(capacity = 60.0, recentAvg = 20.0)
+        // 10%: 6 kWh by SOC, the battery says 8 -> 6 kWh, 30 km
+        assertEquals(30.0, c.estimate(10, 1500.0, remainKwh = 8.0)!!, 0.01)
+        // 15%: halfway between 9 and 11 kWh -> 10 kWh, 50 km
+        assertEquals(50.0, c.estimate(15, 1500.0, remainKwh = 11.0)!!, 0.01)
+        // 10%: the battery says less -> its figure, 25 km
+        assertEquals(25.0, c.estimate(10, 1500.0, remainKwh = 5.0)!!, 0.01)
+    }
+
     @Test fun `carry reduces remaining kwh`() = runBlocking {
         val c = newCalc(capacity = 72.9, recentAvg = 18.0, carry = 0.5)
         // (50% × 72.9 - 0.5) / 18 × 100 ≈ 199.7 km

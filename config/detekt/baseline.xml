@@ -104,7 +104,7 @@
     <ID>CyclomaticComplexMethod:NluParser.kt$NluParser$private fun upgradeSeatLevel(actions: Set&lt;ActionSlot&gt;, devices: Set&lt;DeviceSlot&gt;, number: Int?): Set&lt;ActionSlot&gt;</ID>
     <ID>CyclomaticComplexMethod:OdometerConsumptionBuffer.kt$OdometerConsumptionBuffer$private suspend fun computeAvgUnlocked( samples: List&lt;OdometerSampleEntity&gt;, windowKm: Double, fallbackOnShort: Boolean, ): Double</ID>
     <ID>CyclomaticComplexMethod:OpenRouterClient.kt$OpenRouterClient$private fun readSse(source: BufferedSource, onDelta: (String) -&gt; Unit): JSONObject</ID>
-    <ID>CyclomaticComplexMethod:RangeCalculator.kt$RangeCalculator$suspend fun estimateDetailed(soc: Int?, totalElecKwh: Double?, batteryTempC: Int? = null): RangeEstimate?</ID>
+    <ID>CyclomaticComplexMethod:RangeCalculator.kt$RangeCalculator$suspend fun estimateDetailed( soc: Int?, totalElecKwh: Double?, batteryTempC: Int? = null, remainKwh: Double? = null, ): RangeEstimate?</ID>
     <ID>CyclomaticComplexMethod:RuleDraftValidator.kt$RuleDraftValidator$fun validateActions(actions: List&lt;ActionDef&gt;): ActionValidationError?</ID>
     <ID>CyclomaticComplexMethod:SettingsViewModel.kt$SettingsViewModel$fun dumpFids()</ID>
     <ID>CyclomaticComplexMethod:SettingsViewModel.kt$SettingsViewModel$fun exportCsv()</ID>

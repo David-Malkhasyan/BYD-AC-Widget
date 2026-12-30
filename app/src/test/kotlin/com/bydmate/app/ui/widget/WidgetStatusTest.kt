@@ -64,4 +64,12 @@ class WidgetStatusTest {
         assertEquals("border at 15%", Status.WARN, widgetStatus(soc = 15, v12 = null))
         assertEquals("digits at 15%", SocYellow, socColor(15))
     }
+
+    @Test
+    fun `border is drawn only as a warning`() {
+        assertEquals(false, widgetShowsBorder(Status.OK))
+        assertEquals(false, widgetShowsBorder(Status.NO_DATA))
+        assertEquals(true, widgetShowsBorder(Status.WARN))
+        assertEquals(true, widgetShowsBorder(Status.CRIT))
+    }
 }

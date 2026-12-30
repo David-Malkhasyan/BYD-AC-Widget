@@ -139,7 +139,9 @@ object WidgetController {
     private var trendState = mutableStateOf(Trend.NONE)
     private var sessionStartedAtState = mutableStateOf<Long?>(null)
     private var tripDistanceKmState = mutableStateOf<Double?>(null)
-    private var insideTempState = mutableStateOf<Int?>(null)
+    private var tripKwhState = mutableStateOf<Double?>(null)
+    private var tripSocUsedState = mutableStateOf<Int?>(null)
+    private var cellDeltaMvState = mutableStateOf<Int?>(null)
     private var batTempMinState = mutableStateOf<Int?>(null)
     private var batTempMaxState = mutableStateOf<Int?>(null)
     private var voltsState = mutableStateOf<Double?>(null)
@@ -229,7 +231,9 @@ object WidgetController {
                     trend = trendState.value,
                     sessionStartedAt = sessionStartedAtState.value,
                     tripDistanceKm = tripDistanceKmState.value,
-                    insideTemp = insideTempState.value,
+                    tripKwh = tripKwhState.value,
+                    tripSocUsed = tripSocUsedState.value,
+                    cellDeltaMv = cellDeltaMvState.value,
                     batTempMin = batTempMinState.value,
                     batTempMax = batTempMaxState.value,
                     voltage12v = voltsState.value,
@@ -431,7 +435,7 @@ object WidgetController {
             }.collect { snap ->
                 socState.value = snap.data?.soc
                 rangeState.value = snap.range
-                insideTempState.value = snap.data?.insideTemp
+                cellDeltaMvState.value = widgetCellDeltaMv(snap.data?.minCellVoltage, snap.data?.maxCellVoltage)
                 batTempMinState.value = snap.data?.minBatTemp
                 batTempMaxState.value = snap.data?.maxBatTemp
                 voltsState.value = snap.data?.voltage12v
@@ -464,6 +468,8 @@ object WidgetController {
             }
         }
 
+        scope.launch { TrackingService.tripKwhConsumed.collect { tripKwhState.value = it } }
+        scope.launch { TrackingService.tripSocUsed.collect { tripSocUsedState.value = it } }
         scope.launch { collectVehicleKind(appCtx) { hybridState.value = hybridState.value.copy(kind = it) } }
 
         // Voice-session listening indicator (Wave B): reuses the existing ClusterEntryPoint Hilt

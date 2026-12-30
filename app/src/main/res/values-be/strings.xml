@@ -194,7 +194,7 @@
     <string name="settings_range_calc_method_label">Метад разліку</string>
     <string name="settings_range_calc_auto">Аўта</string>
     <string name="settings_range_calc_manual">Ручны</string>
-    <string name="settings_range_calc_method_desc">«Аўта» — па гісторыі паездак і бягучым расходзе. «Ручны» — па вашай табліцы расходу ў залежнасці ад тэмпературы батарэі.</string>
+    <string name="settings_range_calc_method_desc">«Аўта» — па рэштцы энергіі ў батарэі і расходзе за апошнія 100 км. «Ручны» — па вашай табліцы расходу ў залежнасці ад тэмпературы батарэі.</string>
     <string name="settings_range_calc_edit_table_button">Табліца расходу</string>
     <string name="settings_range_calc_edit_table_desc">5 пунктаў: тэмпература батарэі → расход (і, апцыянальна, запас ходу на 100% зараду)</string>
     <string name="range_table_dialog_title">Табліца расходу па тэмпературы батарэі</string>
@@ -701,6 +701,8 @@
     <string name="widget_duration_minutes">%1$d хв</string>
     <!-- Trip distance value with unit -->
     <string name="widget_trip_km_value">%1$.1f км</string>
+    <string name="widget_trip_km_whole">%1$.0f км</string>
+    <string name="widget_trip_kwh_value">%1$.1fкВтг</string>
     <!-- Range per 1% SOC: %.1f km per percent -->
     <string name="widget_km_per_percent">%1$.1f</string>
     <!-- Voltage value with unit: %.1f V -->

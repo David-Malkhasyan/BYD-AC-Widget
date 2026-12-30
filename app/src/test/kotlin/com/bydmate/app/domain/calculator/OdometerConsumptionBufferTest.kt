@@ -319,15 +319,15 @@ class OdometerConsumptionBufferTest {
         assertEquals(18.0, b.recentAvgConsumption(), 0.001)
     }
 
-    @Test fun `samples beyond WINDOW_KM trimmed on insert`() = runBlocking {
+    @Test fun `samples beyond RANGE_WINDOW_KM trimmed on insert`() = runBlocking {
         val dao = FakeOdometerSampleDao()
         val b = newBuffer(fallback = 18.0, dao = dao)
         val s = 1L
         var m = 10000.0; var e = 1500.0
         b.onSample(m, e, 80, s)
-        repeat(50) { m += 1.0; e += 0.20; b.onSample(m, e, 80, s) }
-        // newest mileage 10050; trim cutoff = 10050 - 25 - 1 = 10024
+        repeat(150) { m += 1.0; e += 0.20; b.onSample(m, e, 80, s) }
+        // newest mileage 10150; trim cutoff = 10150 - 100 - 1 = 10049
         val all = dao.snapshot()
-        assertTrue("all samples within WINDOW_KM + hysteresis", all.all { it.mileageKm >= 10024.0 })
+        assertTrue("all samples within RANGE_WINDOW_KM + hysteresis", all.all { it.mileageKm >= 10049.0 })
     }
 }

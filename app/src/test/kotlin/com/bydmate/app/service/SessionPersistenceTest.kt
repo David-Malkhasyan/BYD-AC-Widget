@@ -78,6 +78,9 @@ class SessionPersistenceTest {
         every { editor.putLong(any(), any()) } answers {
             store[firstArg<String>()] = secondArg<Long>(); editor
         }
+        every { editor.putInt(any(), any()) } answers {
+            store[firstArg<String>()] = secondArg<Int>(); editor
+        }
         every { editor.remove(any()) } answers {
             store.remove(firstArg<String>()); editor
         }
@@ -86,6 +89,9 @@ class SessionPersistenceTest {
         every { prefs.edit() } returns editor
         every { prefs.getLong(any(), any()) } answers {
             (store[firstArg<String>()] as? Long) ?: secondArg<Long>()
+        }
+        every { prefs.getInt(any(), any()) } answers {
+            (store[firstArg<String>()] as? Int) ?: secondArg<Int>()
         }
         every { prefs.contains(any()) } answers { store.containsKey(firstArg<String>()) }
         val ctx = mockk<Context>()
@@ -150,5 +156,16 @@ class SessionPersistenceTest {
         val loaded = sp.load()
 
         assertNull(loaded)   // KEY_STARTED_AT removed by clear()
+    }
+
+    @Test
+    fun `start soc survives a restart and is gone after the session ends`() {
+        val (ctx, _) = mockRoundTripPrefs()
+        SessionPersistence(ctx).save(sessionStartedAt = 1_000L, lastActiveTs = 1_000L, socStart = 80)
+        assertEquals(80, SessionPersistence(ctx).load()!!.socStart)
+
+        SessionPersistence(ctx).clear()
+        SessionPersistence(ctx).save(sessionStartedAt = 9_000L, lastActiveTs = 9_000L)
+        assertNull(SessionPersistence(ctx).load()!!.socStart)
     }
 }

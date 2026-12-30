@@ -19,6 +19,8 @@ data class PersistedSession(
     val mileageStartKm: Double? = null,
     /** Session-start totalElec, kWh. Same lifetime as [mileageStartKm]. */
     val elecStartKwh: Double? = null,
+    /** Session-start SOC, %. Same lifetime as [mileageStartKm]. */
+    val socStart: Int? = null,
 ) {
     /**
      * Prefs may hold a session that *should* have been idle-closed but wasn't
@@ -43,6 +45,7 @@ class SessionPersistence(context: Context) {
     private var lastWrittenTs: Long = 0L
     private var lastWrittenMileageStart: Double? = null
     private var lastWrittenElecStart: Double? = null
+    private var lastWrittenSocStart: Int? = null
 
     fun load(): PersistedSession? {
         if (!prefs.contains(KEY_STARTED_AT)) return null
@@ -58,6 +61,7 @@ class SessionPersistence(context: Context) {
             lastActiveTs = last,
             mileageStartKm = mileageStartKm,
             elecStartKwh = elecStartKwh,
+            socStart = if (prefs.contains(KEY_SOC_START)) prefs.getInt(KEY_SOC_START, 0) else null,
         )
     }
 
@@ -69,7 +73,7 @@ class SessionPersistence(context: Context) {
      * granularity -- otherwise a crash inside the delay window could resume the
      * previous, already-ended session's stale anchor.
      *
-     * Baseline parameters ([mileageStartKm], [elecStartKwh]) are optional:
+     * Baseline parameters ([mileageStartKm], [elecStartKwh], [socStart]) are optional:
      * null values are ignored. A transition from null to non-null triggers an
      * immediate write so the baseline reaches disk before the next tick.
      */
@@ -78,12 +82,12 @@ class SessionPersistence(context: Context) {
         lastActiveTs: Long,
         mileageStartKm: Double? = null,
         elecStartKwh: Double? = null,
+        socStart: Int? = null,
     ) {
         // Force-write when the session identity changes or when a baseline first
         // becomes available (null -> non-null); otherwise apply the granularity gate.
-        val baselinesChanged =
-            (mileageStartKm != null && mileageStartKm != lastWrittenMileageStart) ||
-            (elecStartKwh != null && elecStartKwh != lastWrittenElecStart)
+        val baselinesChanged = isNew(mileageStartKm, lastWrittenMileageStart) ||
+            isNew(elecStartKwh, lastWrittenElecStart) || isNew(socStart, lastWrittenSocStart)
         if (sessionStartedAt == lastWrittenSessionStartedAt &&
             lastActiveTs - lastWrittenTs < WRITE_GRANULARITY_MS &&
             !baselinesChanged
@@ -92,6 +96,7 @@ class SessionPersistence(context: Context) {
         lastWrittenTs = lastActiveTs
         if (mileageStartKm != null) lastWrittenMileageStart = mileageStartKm
         if (elecStartKwh != null) lastWrittenElecStart = elecStartKwh
+        if (socStart != null) lastWrittenSocStart = socStart
         prefs.edit()
             .putLong(KEY_STARTED_AT, sessionStartedAt)
             .putLong(KEY_LAST_ACTIVE_TS, lastActiveTs)
@@ -100,9 +105,12 @@ class SessionPersistence(context: Context) {
                     putLong(KEY_MILEAGE_START_KM_V2_BITS, mileageStartKm.toBits())
                 if (elecStartKwh != null)
                     putLong(KEY_ELEC_START_KWH_V2_BITS, elecStartKwh.toBits())
+                if (socStart != null) putInt(KEY_SOC_START, socStart)
             }
             .apply()
     }
+
+    private fun isNew(value: Any?, written: Any?): Boolean = value != null && value != written
 
     fun clear() {
         // Reset in-memory write-gate so the next session's first save is immediate.
@@ -110,11 +118,13 @@ class SessionPersistence(context: Context) {
         lastWrittenTs = 0L
         lastWrittenMileageStart = null
         lastWrittenElecStart = null
+        lastWrittenSocStart = null
         prefs.edit()
             .remove(KEY_STARTED_AT)
             .remove(KEY_LAST_ACTIVE_TS)
             .remove(KEY_MILEAGE_START_KM_V2_BITS)
             .remove(KEY_ELEC_START_KWH_V2_BITS)
+            .remove(KEY_SOC_START)
             // Also wipe legacy keys from v2.4.x in case of in-place upgrade.
             .remove(LEGACY_KEY_MILEAGE_START)
             .remove(LEGACY_KEY_ELEC_START)
@@ -130,6 +140,7 @@ class SessionPersistence(context: Context) {
         // v2 baseline keys: raw long bits of the Double so no decimal precision is lost.
         private const val KEY_MILEAGE_START_KM_V2_BITS = "mileage_start_km_v2_bits"
         private const val KEY_ELEC_START_KWH_V2_BITS = "elec_start_kwh_v2_bits"
+        private const val KEY_SOC_START = "soc_start"
         // Max delay before save() forces a write even without a session change.
         private const val WRITE_GRANULARITY_MS = 5_000L
         // Legacy v2.4.x keys -- only cleared, never read.

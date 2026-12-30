@@ -22,7 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Battery6Bar
 import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.DirectionsCar
+import androidx.compose.material.icons.outlined.ChangeHistory
 import androidx.compose.material.icons.outlined.LocalGasStation
 import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.Schedule
@@ -73,14 +73,15 @@ import com.bydmate.app.ui.theme.SocYellow
 import com.bydmate.app.ui.theme.TextMuted
 import com.bydmate.app.ui.theme.TextPrimary
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 
 /**
  * v3.1 layout — 260 × 108 dp, 3 rows, SOC row vertically centered.
  *
- * Row 1 (top, service, three equal slots):
- *   left — trip duration (⏱), center — trip distance (🗺 route), right — range per 1% SOC (km/%). 13sp.
+ * Row 1 (top, service, 11sp so all five numbers fit): trip duration (⏱), trip distance (🗺 route),
+ *   trip energy with the battery % it took (kWh/%), range per 1% SOC (km/%).
  * Row 2 (center, main): SOC% (18sp, status color) · range km (28sp bold white) · consumption + trend (18sp).
- * Row 3 (bottom, service): cabin temp (🚗), battery coldest/warmest cell (🔋 min°/max°), 12V (⚡) — 13sp.
+ * Row 3 (bottom, service): cell voltage delta max − min (△, mV), battery coldest/warmest cell (🔋 min°/max°), 12V (⚡) — 13sp.
  *
  * Icons are muted gray, values are white in service rows. Km is always white
  * regardless of SOC status (only the border + SOC % + trend text colorize).
@@ -96,7 +97,9 @@ fun FloatingWidgetView(
     trend: Trend,
     sessionStartedAt: Long?,
     tripDistanceKm: Double?,
-    insideTemp: Int?,
+    tripKwh: Double?,
+    tripSocUsed: Int?,
+    cellDeltaMv: Int?,
     batTempMin: Int?,
     batTempMax: Int?,
     voltage12v: Double?,
@@ -122,13 +125,15 @@ fun FloatingWidgetView(
         fontScale = baseDensity.fontScale,
     )
 
-    // Snake border while a continuous voice session (Wave B) is listening; unchanged static
-    // border otherwise. The status color is preserved either way.
+    // Snake border while a continuous voice session (Wave B) is listening. Otherwise the static
+    // border is an alert only: yellow/red on a low battery or 12V, nothing when all is well.
     val borderModifier = if (listening) {
         val phase = rememberSnakePhase()
         Modifier.drawBehind { drawSnakeBorder(color = borderColor, phase = phase) }
-    } else {
+    } else if (widgetShowsBorder(status)) {
         Modifier.border(1.5.dp, borderColor, RoundedCornerShape(14.dp))
+    } else {
+        Modifier
     }
 
     CompositionLocalProvider(LocalDensity provides scaledDensity) {
@@ -145,6 +150,8 @@ fun FloatingWidgetView(
             RowTrip(
                 sessionStartedAt = sessionStartedAt,
                 tripDistanceKm = tripDistanceKm,
+                tripKwh = tripKwh,
+                tripSocUsed = tripSocUsed,
                 soc = soc,
                 rangeKm = rangeKm,
                 fuelPercent = if (showFuel) fuelPercent else null,
@@ -169,7 +176,7 @@ fun FloatingWidgetView(
             )
             WidgetDivider()
             RowService(
-                insideTemp = insideTemp,
+                cellDeltaMv = cellDeltaMv,
                 batTempText = widgetBatTempText(batTempMin, batTempMax),
                 voltage12v = voltage12v,
             )
@@ -332,6 +339,8 @@ private fun RowEnergy(
 private fun RowTrip(
     sessionStartedAt: Long?,
     tripDistanceKm: Double?,
+    tripKwh: Double?,
+    tripSocUsed: Int?,
     soc: Int?,
     rangeKm: Double?,
     fuelPercent: Int? = null,
@@ -344,22 +353,25 @@ private fun RowTrip(
             delay(15_000L)
         }
     }
-    // Three equal slots so long labels ("1ч 25м", "287 км", "3.0 км/%") never collide.
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+    // The row is full to the edge on a long trip ("1ч 25м", "123 км", "12.3кВтч/15%", "4.0"), so
+    // the system's large font is not applied here: it would push the last number off the panel.
+    val density = LocalDensity.current
+    CompositionLocalProvider(
+        LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1f)),
     ) {
-        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            IconText(icon = Icons.Outlined.Schedule, text = durationText)
-        }
-        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            IconText(icon = Icons.Outlined.Route, text = formatTripKm(context, tripDistanceKm))
-        }
-        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            TripIconText(icon = Icons.Outlined.Schedule, text = durationText)
+            TripIconText(icon = Icons.Outlined.Route, text = widgetTripKmText(context, tripDistanceKm))
+            // No icon: the units say what it is, and the row has no width to spare.
+            TripText(widgetTripEnergyText(context, tripKwh, tripSocUsed))
             if (showFuel) {
-                IconText(icon = Icons.Outlined.LocalGasStation, text = widgetFuelPercentText(fuelPercent))
+                TripIconText(icon = Icons.Outlined.LocalGasStation, text = widgetFuelPercentText(fuelPercent))
             } else {
-                IconText(
+                TripIconText(
                     icon = Icons.Outlined.Speed,
                     text = formatKmPerPercent(context, widgetKmPerPercent(rangeKm, soc)),
                 )
@@ -368,9 +380,36 @@ private fun RowTrip(
     }
 }
 
+/** The top row's smaller [IconText]: 11sp. */
+@Composable
+private fun TripIconText(icon: ImageVector, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = TextMuted,
+            modifier = Modifier.size(11.dp),
+        )
+        Spacer(Modifier.width(3.dp))
+        TripText(text)
+    }
+}
+
+@Composable
+private fun TripText(text: String) {
+    Text(
+        text = text,
+        fontSize = 11.sp,
+        fontFamily = FontFamily.Monospace,
+        color = TextPrimary,
+        maxLines = 1,
+        softWrap = false,
+    )
+}
+
 @Composable
 private fun RowService(
-    insideTemp: Int?,
+    cellDeltaMv: Int?,
     batTempText: String,
     voltage12v: Double?,
 ) {
@@ -380,7 +419,9 @@ private fun RowService(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconText(icon = Icons.Outlined.DirectionsCar, text = insideTemp?.let { "$it°" } ?: "—")
+        IconText(icon = Icons.Outlined.ChangeHistory, text = cellDeltaMv?.let {
+            context.getString(R.string.tech_value_mv, it)
+        } ?: "—")
         IconText(icon = Icons.Outlined.Battery6Bar, text = batTempText)
         IconText(icon = Icons.Outlined.Bolt, text = voltage12v?.let {
             context.getString(R.string.widget_voltage_value, it)
@@ -438,6 +479,24 @@ internal fun formatTripKm(context: Context, km: Double?): String {
     return context.getString(R.string.widget_trip_km_value, km)
 }
 
+/** The widget's trip distance: tenths of a km are dropped from 100 km on to save width. */
+internal fun widgetTripKmText(context: Context, km: Double?): String =
+    if (km != null && km.isFinite() && km >= WHOLE_KM_FROM) {
+        context.getString(R.string.widget_trip_km_whole, km)
+    } else {
+        formatTripKm(context, km)
+    }
+
+// 99.95 would already print as "100.0".
+private const val WHOLE_KM_FROM = 99.95
+
+/** Energy used on this trip and the battery % it took: "2.0kWh/3%"; one part alone if only it is known. */
+internal fun widgetTripEnergyText(context: Context, kwh: Double?, socUsed: Int?): String {
+    val energy = kwh?.let { context.getString(R.string.widget_trip_kwh_value, it) }
+    val percent = socUsed?.let { "$it%" }
+    return listOfNotNull(energy, percent).joinToString("/").ifEmpty { "—" }
+}
+
 /**
  * Range-per-percent: how many km the current range estimate buys per 1% SOC.
  * Reuses the already-computed [rangeKm] (same trend-aware logic feeding the
@@ -460,6 +519,13 @@ internal fun widgetBatTempText(min: Int?, max: Int?): String = when {
     max != null -> "$max°"
     else -> "—"
 }
+
+/**
+ * Bottom left slot: how far apart the strongest and the weakest cell are, in mV. The same
+ * difference the main screen shows as the cell delta; null until the car reports both ends.
+ */
+internal fun widgetCellDeltaMv(minV: Double?, maxV: Double?): Int? =
+    if (minV == null || maxV == null) null else ((maxV - minV) * 1000.0).roundToInt()
 
 /** The fuel slots replace km/% and the consumption only on a confirmed hybrid. */
 internal fun widgetShowsFuel(kind: VehicleKind): Boolean = kind == VehicleKind.HYBRID
@@ -498,6 +564,9 @@ internal fun widgetStatus(soc: Int?, v12: Double?): Status {
         .maxByOrNull { severity(it) }
         ?: Status.NO_DATA
 }
+
+/** The static border is drawn only as a warning; a healthy or not yet known state has none. */
+internal fun widgetShowsBorder(status: Status): Boolean = status == Status.WARN || status == Status.CRIT
 
 private fun severity(s: Status): Int = when (s) {
     Status.NO_DATA -> -1

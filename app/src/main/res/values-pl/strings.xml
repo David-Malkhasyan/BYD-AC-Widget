@@ -194,7 +194,7 @@
     <string name="settings_range_calc_method_label">Metoda obliczeń</string>
     <string name="settings_range_calc_auto">Auto</string>
     <string name="settings_range_calc_manual">Ręczna</string>
-    <string name="settings_range_calc_method_desc">„Auto” — na podstawie historii przejazdów i bieżącego zużycia. „Ręczna” — według twojej tabeli zużycia zależnie od temperatury akumulatora.</string>
+    <string name="settings_range_calc_method_desc">„Auto” — na podstawie energii pozostałej w akumulatorze i zużycia z ostatnich 100 km. „Ręczna” — według twojej tabeli zużycia zależnie od temperatury akumulatora.</string>
     <string name="settings_range_calc_edit_table_button">Tabela zużycia</string>
     <string name="settings_range_calc_edit_table_desc">5 punktów: temperatura akumulatora → zużycie (opcjonalnie także zasięg przy 100% naładowania)</string>
     <string name="range_table_dialog_title">Tabela zużycia według temperatury akumulatora</string>
@@ -701,6 +701,8 @@
     <string name="widget_duration_minutes">%1$d min</string>
     <!-- Trip distance value with unit -->
     <string name="widget_trip_km_value">%1$.1f km</string>
+    <string name="widget_trip_km_whole">%1$.0f km</string>
+    <string name="widget_trip_kwh_value">%1$.1fkWh</string>
     <!-- Range per 1% SOC: %.1f km per percent -->
     <string name="widget_km_per_percent">%1$.1f</string>
     <!-- Voltage value with unit: %.1f V -->

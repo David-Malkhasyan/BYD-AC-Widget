@@ -153,7 +153,7 @@ class TripRepository @Inject constructor(
 
     companion object {
         /**
-         * Plausible EV consumption bounds, kWh/100km. Shared with LiveTripBuffer and
+         * Plausible EV consumption bounds, kWh/100km. Shared with
          * RangeAvgSource so a single glitched sample can't crater the range estimate.
          */
         val AVG_SANE_KWH_PER_100KM = 3.0..100.0

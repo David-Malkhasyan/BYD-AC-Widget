@@ -31,6 +31,10 @@ class OdometerConsumptionBuffer(
 ) : ConsumptionAvgSource {
     private val mutex = Mutex()
 
+    // rangeAvgConsumption() is asked on every poll tick but only changes with a new row.
+    private var rangeCacheRowId: Long? = null
+    private var rangeCache: Driven? = null
+
     suspend fun onSample(
         mileage: Double?,
         totalElec: Double?,
@@ -73,7 +77,7 @@ class OdometerConsumptionBuffer(
             )
         )
         val newest = mileage
-        dao.trimBelow(newest - WINDOW_KM - TRIM_HYSTERESIS_KM)
+        dao.trimBelow(newest - RANGE_WINDOW_KM - TRIM_HYSTERESIS_KM)
         val n = dao.count()
         if (n > MAX_BUFFER_ROWS) dao.deleteOldest(n - MAX_BUFFER_ROWS)
     }
@@ -83,6 +87,25 @@ class OdometerConsumptionBuffer(
     suspend fun shortAvgConsumption(): Double? = mutex.withLock {
         val v = computeAvg(SHORT_WINDOW_KM, fallbackOnShort = false)
         if (v.isNaN()) null else v
+    }
+
+    /**
+     * Consumption for the range estimate, kWh/100km: total energy over total distance of the last
+     * [RANGE_WINDOW_KM], with the newest [WINDOW_KM] making up half of the result once the window
+     * is full. It depends on distance only, not on where one trip ends and the next begins, so it
+     * does not jump at ignition and a short trip weighs no more than its kilometres.
+     *
+     * Until [WINDOW_KM] have been driven the fallback fills the missing share.
+     */
+    suspend fun rangeAvgConsumption(): Double = mutex.withLock {
+        val newest = dao.last() ?: return@withLock fallbackEmaProvider()
+        if (newest.id != rangeCacheRowId) {
+            rangeCache = RangeWindow.of(dao.windowFrom(newest.mileageKm - RANGE_WINDOW_KM), newest.mileageKm)
+            rangeCacheRowId = newest.id
+        }
+        val driven = rangeCache ?: return@withLock fallbackEmaProvider()
+        val share = driven.km / WINDOW_KM
+        if (share >= 1.0) driven.per100 else share * driven.per100 + (1.0 - share) * fallbackEmaProvider()
     }
 
     /**
@@ -109,9 +132,9 @@ class OdometerConsumptionBuffer(
             rowCount = all.size,
             newestMileageKm = all.lastOrNull()?.mileageKm,
             oldestMileageKm = all.firstOrNull()?.mileageKm,
-            recentAvg = computeAvgUnlocked(all, WINDOW_KM, fallbackOnShort = true),
+            recentAvg = computeAvg(WINDOW_KM, fallbackOnShort = true),
             shortAvg = run {
-                val v = computeAvgUnlocked(all, SHORT_WINDOW_KM, fallbackOnShort = false)
+                val v = computeAvg(SHORT_WINDOW_KM, fallbackOnShort = false)
                 if (v.isNaN()) null else v
             },
         )
@@ -164,10 +187,11 @@ class OdometerConsumptionBuffer(
     companion object {
         const val WINDOW_KM = 25.0
         const val SHORT_WINDOW_KM = 3.0
+        const val RANGE_WINDOW_KM = 100.0
         const val MIN_BUFFER_KM = 5.0
         const val MIN_SHORT_BUFFER_KM = 1.5
         const val MIN_MILEAGE_DELTA = 0.05
-        const val MAX_BUFFER_ROWS = 500
+        const val MAX_BUFFER_ROWS = 1500
         const val TRIM_HYSTERESIS_KM = 1.0
         const val MIN_VALID_ODOMETER_KM = 1.0
     }
