@@ -17,6 +17,7 @@ import com.bydmate.app.data.repository.ChargeRepository
 import com.bydmate.app.data.repository.SettingsRepository
 import com.bydmate.app.domain.battery.AvgSocProvider
 import com.bydmate.app.domain.battery.BatteryCalibration
+import com.bydmate.app.domain.battery.BatteryHealthProvider
 import com.bydmate.app.domain.battery.BatteryStateRepository
 import com.bydmate.app.service.TrackingService
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -44,6 +45,7 @@ class TechPanelViewModel @Inject constructor(
     private val dtcScanRepository: DtcScanRepository,
     private val pm25Reader: Pm25Reader,
     private val motorPresence: MotorPresence,
+    private val batteryHealthProvider: BatteryHealthProvider,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TechPanelUiState())
@@ -198,6 +200,10 @@ class TechPanelViewModel @Inject constructor(
                 )
             }
         }
+        val health = runCatching { batteryHealthProvider.compute(state?.sohPercent) }
+            .onFailure { Log.w(TAG, "battery health failed: ${it.message}") }.getOrNull()
+        Log.i(TAG, "battery health: $health")
+        _uiState.update { it.copy(health = health) }
     }
 
     /**

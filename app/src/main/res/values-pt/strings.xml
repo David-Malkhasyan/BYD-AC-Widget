@@ -2297,4 +2297,31 @@
     <string name="tyre_why_only_p">Só é possível gravar em P.</string>
     <string name="tyre_not_l3_title">A gravação dos números não está disponível neste carro.</string>
     <string name="tyre_not_l3_text">O módulo das rodas não respondeu como no Leopard 3, por isso não arriscamos gravar. Os números são mostrados e os conjuntos podem ser guardados.</string>
+
+    <!-- Battery health card -->
+    <string name="health_title">Saúde da bateria</string>
+    <string name="health_good">A bateria está saudável</string>
+    <string name="health_good_text">Mantém cerca de %1$d%% da capacidade original.</string>
+    <string name="health_fair">Desgaste normal</string>
+    <string name="health_fair_text">Mantém cerca de %1$d%% da capacidade original. Alguma perda é esperada com a idade.</string>
+    <string name="health_fair_cells">Células desiguais</string>
+    <string name="health_fair_cells_text">As células costumam diferir %1$d mV. Carregue até 100%% e veja se a diferença diminui nos próximos dias.</string>
+    <string name="health_poor">A bateria precisa de verificação</string>
+    <string name="health_poor_text">Mantém apenas cerca de %1$d%% da capacidade original. Leve a bateria a uma oficina.</string>
+    <string name="health_poor_cells_text">As células costumam diferir %1$d mV, uma pode ser mais fraca que as outras. Leve a bateria a uma oficina.</string>
+    <string name="health_check">Os números não batem</string>
+    <string name="health_check_text">O resultado não corresponde a uma bateria de %1$.1f kWh. Verifique a capacidade da bateria nas Configurações.</string>
+    <string name="health_collecting">Coletando dados</string>
+    <string name="health_collecting_text">O aplicativo mede a bateria enquanto você dirige: %1$d%% concluído.</string>
+    <string name="health_basis_trips">medido na estrada, medições: %1$d</string>
+    <string name="health_basis_charges">medido em recargas: %1$d</string>
+    <string name="health_basis_energy">pela leitura da própria bateria, dias: %1$d</string>
+    <string name="health_basis_soh">por enquanto a estimativa do carro, medição própria %1$d%% concluída</string>
+    <string name="health_label_capacity">capacidade medida</string>
+    <string name="health_value_capacity">%1$.1f de %2$.1f kWh</string>
+    <string name="health_label_car">estimativa do carro (SoH)</string>
+    <string name="health_label_cells">diferença usual das células</string>
+    <string name="health_label_year">variação em um ano</string>
+    <string name="health_value_year">%1$+.1f%%</string>
+    <string name="health_hint" formatted="false">O aplicativo divide a energia contada pelo carro pela porcentagem de carga gasta nos últimos seis meses e compara com a capacidade nas Configurações. Informe ali a capacidade da bateria nova. O erro é de alguns por cento, então observe a tendência e não um único valor. Viagens com temperatura abaixo de zero e viagens iniciadas com carga completa não contam. A partir de 90% a bateria está saudável, 80-90% é desgaste normal, abaixo de 80% vale verificar. A diferença das células é medida em um momento calmo entre 20 e 80% de carga: até 50 mV é normal, a partir de 90 mV é motivo para verificar.</string>
 </resources>

@@ -2296,4 +2296,31 @@
     <string name="tyre_why_only_p">Writing is possible only in P.</string>
     <string name="tyre_not_l3_title">Writing IDs is not available on this car.</string>
     <string name="tyre_not_l3_text">The tyre unit did not answer like on Leopard 3, so we do not risk writing to it. The IDs are shown and the sets can be kept.</string>
+
+    <!-- Battery health card -->
+    <string name="health_title">Battery health</string>
+    <string name="health_good">Battery is healthy</string>
+    <string name="health_good_text">It holds about %1$d%% of its original capacity.</string>
+    <string name="health_fair">Normal wear</string>
+    <string name="health_fair_text">It holds about %1$d%% of its original capacity. Some loss is expected with age.</string>
+    <string name="health_fair_cells">Cells are uneven</string>
+    <string name="health_fair_cells_text">The cells usually differ by %1$d mV. Charge to 100%% and see whether it goes down over the next days.</string>
+    <string name="health_poor">Battery needs a check</string>
+    <string name="health_poor_text">It holds only about %1$d%% of its original capacity. Have it checked at a service centre.</string>
+    <string name="health_poor_cells_text">The cells usually differ by %1$d mV, one may be weaker than the rest. Have the battery checked at a service centre.</string>
+    <string name="health_check">Numbers do not match</string>
+    <string name="health_check_text">The result does not fit a %1$.1f kWh battery. Check the battery capacity in Settings.</string>
+    <string name="health_collecting">Collecting data</string>
+    <string name="health_collecting_text">The app is measuring the battery while you drive: %1$d%% done.</string>
+    <string name="health_basis_trips">measured on the road, %1$d samples</string>
+    <string name="health_basis_charges">measured on %1$d charges</string>
+    <string name="health_basis_energy">from the battery\'s own energy reading, %1$d days</string>
+    <string name="health_basis_soh">the car\'s own estimate for now, own measurement %1$d%% done</string>
+    <string name="health_label_capacity">measured capacity</string>
+    <string name="health_value_capacity">%1$.1f of %2$.1f kWh</string>
+    <string name="health_label_car">car\'s estimate (SoH)</string>
+    <string name="health_label_cells">usual cell difference</string>
+    <string name="health_label_year">change in a year</string>
+    <string name="health_value_year">%1$+.1f%%</string>
+    <string name="health_hint" formatted="false">The app divides the energy the car counted by the battery percent it took, over the last six months, and compares the result with the capacity in Settings. Enter the capacity of a new battery there. The result may be off by a few percent, so look at the trend and not at a single percent. Trips in frost and trips started at a full charge are left out. From 90% the battery is healthy, 80-90% is normal wear, below 80% is worth a check. The cell difference is taken at a calm moment between 20 and 80% charge: up to 50 mV is normal, from 90 mV is a reason for a check.</string>
 </resources>

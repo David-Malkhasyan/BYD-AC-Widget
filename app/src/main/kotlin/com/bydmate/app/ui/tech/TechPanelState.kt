@@ -15,6 +15,7 @@ import com.bydmate.app.data.dtc.FirmwareUiState
 import com.bydmate.app.data.nativestack.VehicleKind
 import com.bydmate.app.data.tpms.TpmsPhase
 import com.bydmate.app.data.tpms.TpmsUiState
+import com.bydmate.app.domain.battery.BatteryHealthReport
 
 /** Caption of the «Сканировать» button. */
 enum class DtcScanLabel { SCAN, SCANNING, ONLY_PARK }
@@ -36,6 +37,8 @@ data class TechPanelUiState(
     val cardOrder: List<TechCard> = TechCardOrder.DEFAULT,
     /** Shown until the driver drags a card for the first time. */
     val showOrderHint: Boolean = false,
+    /** The battery health verdict above the cards; null until the history is read. */
+    val health: BatteryHealthReport? = null,
     // Батарея · сейчас
     val soc: Int? = null,
     /** Energy left in the pack as the BMS reports it, kWh — not derived from SoC. */

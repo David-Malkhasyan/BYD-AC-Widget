@@ -108,6 +108,8 @@ fun TechPanelScreen(
             return@Column
         }
 
+        state.health?.let { BatteryHealthCard(it, state.openHint, viewModel::toggleHint) }
+
         if (state.showOrderHint) {
             Text(
                 stringResource(R.string.tech_order_hint),

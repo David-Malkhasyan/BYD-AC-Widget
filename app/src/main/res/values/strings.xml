@@ -2466,4 +2466,31 @@
     <string name="tyre_why_only_p">Прописать можно только на P.</string>
     <string name="tyre_not_l3_title">Запись номеров недоступна на этой машине.</string>
     <string name="tyre_not_l3_text">Блок колёс ответил не так, как на Leopard 3, поэтому писать в него не рискуем. Номера видно, комплекты можно хранить.</string>
+
+    <!-- Battery health card -->
+    <string name="health_title">Здоровье батареи</string>
+    <string name="health_good">Батарея здорова</string>
+    <string name="health_good_text">Держит около %1$d%% исходной ёмкости.</string>
+    <string name="health_fair">Обычный износ</string>
+    <string name="health_fair_text">Держит около %1$d%% исходной ёмкости. С возрастом часть ёмкости теряется, это нормально.</string>
+    <string name="health_fair_cells">Ячейки неровные</string>
+    <string name="health_fair_cells_text">Ячейки обычно расходятся на %1$d мВ. Зарядите до 100%% и посмотрите, уменьшится ли разница в ближайшие дни.</string>
+    <string name="health_poor">Батарею стоит проверить</string>
+    <string name="health_poor_text">Держит только около %1$d%% исходной ёмкости. Покажите батарею в сервисе.</string>
+    <string name="health_poor_cells_text">Ячейки обычно расходятся на %1$d мВ, одна может быть слабее остальных. Покажите батарею в сервисе.</string>
+    <string name="health_check">Цифры не сходятся</string>
+    <string name="health_check_text">Результат не подходит к батарее на %1$.1f кВт·ч. Проверьте ёмкость батареи в Настройках.</string>
+    <string name="health_collecting">Собираем данные</string>
+    <string name="health_collecting_text">Приложение измеряет батарею, пока вы ездите: готово %1$d%%.</string>
+    <string name="health_basis_trips">измерено в поездках, замеров: %1$d</string>
+    <string name="health_basis_charges">измерено на зарядках: %1$d</string>
+    <string name="health_basis_energy">по показаниям самой батареи, дней: %1$d</string>
+    <string name="health_basis_soh">пока по оценке машины, своё измерение готово на %1$d%%</string>
+    <string name="health_label_capacity">измеренная ёмкость</string>
+    <string name="health_value_capacity">%1$.1f из %2$.1f кВт·ч</string>
+    <string name="health_label_car">оценка машины (SoH)</string>
+    <string name="health_label_cells">обычный разброс ячеек</string>
+    <string name="health_label_year">изменение за год</string>
+    <string name="health_value_year">%1$+.1f%%</string>
+    <string name="health_hint" formatted="false">Приложение делит энергию, которую насчитала машина, на потраченные проценты заряда за последние полгода и сравнивает с ёмкостью из Настроек. Укажите там ёмкость новой батареи. Погрешность несколько процентов, поэтому смотрите на динамику, а не на один процент. Поездки в мороз и поездки, начатые с полного заряда, не учитываются. От 90% батарея здорова, 80-90% обычный износ, ниже 80% стоит проверить. Разброс ячеек берётся в спокойный момент при заряде 20-80%: до 50 мВ норма, от 90 мВ повод для проверки.</string>
 </resources>

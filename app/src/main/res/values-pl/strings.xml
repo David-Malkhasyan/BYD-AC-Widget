@@ -2451,4 +2451,31 @@
     <string name="tyre_why_only_p">Wpisać można tylko na P.</string>
     <string name="tyre_not_l3_title">Zapis numerów niedostępny w tym aucie.</string>
     <string name="tyre_not_l3_text">Moduł kół odpowiedział inaczej niż w Leopard 3, więc nie ryzykujemy zapisu. Numery widać, komplety można przechowywać.</string>
+
+    <!-- Battery health card -->
+    <string name="health_title">Kondycja akumulatora</string>
+    <string name="health_good">Akumulator jest zdrowy</string>
+    <string name="health_good_text">Ma około %1$d%% pierwotnej pojemności.</string>
+    <string name="health_fair">Normalne zużycie</string>
+    <string name="health_fair_text">Ma około %1$d%% pierwotnej pojemności. Z wiekiem część pojemności ubywa, to normalne.</string>
+    <string name="health_fair_cells">Ogniwa są nierówne</string>
+    <string name="health_fair_cells_text">Ogniwa różnią się zwykle o %1$d mV. Naładuj do 100%% i sprawdź, czy różnica zmaleje w najbliższych dniach.</string>
+    <string name="health_poor">Akumulator wymaga sprawdzenia</string>
+    <string name="health_poor_text">Ma tylko około %1$d%% pierwotnej pojemności. Pokaż akumulator w serwisie.</string>
+    <string name="health_poor_cells_text">Ogniwa różnią się zwykle o %1$d mV, jedno może być słabsze od reszty. Pokaż akumulator w serwisie.</string>
+    <string name="health_check">Liczby się nie zgadzają</string>
+    <string name="health_check_text">Wynik nie pasuje do akumulatora %1$.1f kWh. Sprawdź pojemność akumulatora w Ustawieniach.</string>
+    <string name="health_collecting">Zbieranie danych</string>
+    <string name="health_collecting_text">Aplikacja mierzy akumulator podczas jazdy: gotowe %1$d%%.</string>
+    <string name="health_basis_trips">zmierzono w trasie, pomiarów: %1$d</string>
+    <string name="health_basis_charges">zmierzono na ładowaniach: %1$d</string>
+    <string name="health_basis_energy">według odczytu samego akumulatora, dni: %1$d</string>
+    <string name="health_basis_soh">na razie według samochodu, własny pomiar gotowy w %1$d%%</string>
+    <string name="health_label_capacity">zmierzona pojemność</string>
+    <string name="health_value_capacity">%1$.1f z %2$.1f kWh</string>
+    <string name="health_label_car">ocena samochodu (SoH)</string>
+    <string name="health_label_cells">typowa różnica ogniw</string>
+    <string name="health_label_year">zmiana w ciągu roku</string>
+    <string name="health_value_year">%1$+.1f%%</string>
+    <string name="health_hint" formatted="false">Aplikacja dzieli energię policzoną przez samochód przez zużyte procenty naładowania z ostatniego pół roku i porównuje wynik z pojemnością z Ustawień. Wpisz tam pojemność nowego akumulatora. Błąd wynosi kilka procent, więc patrz na trend, a nie na pojedynczy procent. Jazdy w mrozie i jazdy rozpoczęte przy pełnym naładowaniu są pomijane. Od 90% akumulator jest zdrowy, 80-90% to normalne zużycie, poniżej 80% warto go sprawdzić. Różnica ogniw jest mierzona w spokojnym momencie przy naładowaniu 20-80%: do 50 mV to norma, od 90 mV powód do sprawdzenia.</string>
 </resources>

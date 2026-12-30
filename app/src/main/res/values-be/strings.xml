@@ -2451,4 +2451,31 @@
     <string name="tyre_why_only_p">Прапісаць можна толькі на P.</string>
     <string name="tyre_not_l3_title">Запіс нумароў недаступны на гэтай машыне.</string>
     <string name="tyre_not_l3_text">Блок колаў адказаў не так, як на Leopard 3, таму пісаць у яго не рызыкуем. Нумары відаць, камплекты можна захоўваць.</string>
+
+    <!-- Battery health card -->
+    <string name="health_title">Здароўе батарэі</string>
+    <string name="health_good">Батарэя здаровая</string>
+    <string name="health_good_text">Трымае каля %1$d%% зыходнай ёмістасці.</string>
+    <string name="health_fair">Звычайны знос</string>
+    <string name="health_fair_text">Трымае каля %1$d%% зыходнай ёмістасці. З узростам частка ёмістасці губляецца, гэта нармальна.</string>
+    <string name="health_fair_cells">Ячэйкі няроўныя</string>
+    <string name="health_fair_cells_text">Ячэйкі звычайна разыходзяцца на %1$d мВ. Зарадзіце да 100%% і паглядзіце, ці зменшыцца розніца ў бліжэйшыя дні.</string>
+    <string name="health_poor">Батарэю варта праверыць</string>
+    <string name="health_poor_text">Трымае толькі каля %1$d%% зыходнай ёмістасці. Пакажыце батарэю ў сэрвісе.</string>
+    <string name="health_poor_cells_text">Ячэйкі звычайна разыходзяцца на %1$d мВ, адна можа быць слабейшая за астатнія. Пакажыце батарэю ў сэрвісе.</string>
+    <string name="health_check">Лічбы не сыходзяцца</string>
+    <string name="health_check_text">Вынік не падыходзіць да батарэі на %1$.1f кВт·г. Праверце ёмістасць батарэі ў Наладах.</string>
+    <string name="health_collecting">Збіраем даныя</string>
+    <string name="health_collecting_text">Праграма вымярае батарэю, пакуль вы ездзіце: гатова %1$d%%.</string>
+    <string name="health_basis_trips">вымерана ў паездках, замераў: %1$d</string>
+    <string name="health_basis_charges">вымерана на зарадках: %1$d</string>
+    <string name="health_basis_energy">па паказаннях самой батарэі, дзён: %1$d</string>
+    <string name="health_basis_soh">пакуль па ацэнцы машыны, сваё вымярэнне гатова на %1$d%%</string>
+    <string name="health_label_capacity">вымераная ёмістасць</string>
+    <string name="health_value_capacity">%1$.1f з %2$.1f кВт·г</string>
+    <string name="health_label_car">ацэнка машыны (SoH)</string>
+    <string name="health_label_cells">звычайны роскід ячэек</string>
+    <string name="health_label_year">змена за год</string>
+    <string name="health_value_year">%1$+.1f%%</string>
+    <string name="health_hint" formatted="false">Праграма дзеліць энергію, якую налічыла машына, на патрачаныя працэнты зараду за апошнія паўгода і параўноўвае з ёмістасцю з Налад. Укажыце там ёмістасць новай батарэі. Хібнасць некалькі працэнтаў, таму глядзіце на дынаміку, а не на адзін працэнт. Паездкі ў мароз і паездкі, пачатыя з поўнага зараду, не ўлічваюцца. Ад 90% батарэя здаровая, 80-90% звычайны знос, ніжэй за 80% варта праверыць. Роскід ячэек бярэцца ў спакойны момант пры зарадзе 20-80%: да 50 мВ норма, ад 90 мВ нагода для праверкі.</string>
 </resources>

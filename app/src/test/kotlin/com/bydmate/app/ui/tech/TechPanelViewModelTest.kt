@@ -126,6 +126,10 @@ class TechPanelViewModelTest {
     private var hintSeen = false
     private var hintFlagWrites = 0
 
+    private val healthProvider = mockk<com.bydmate.app.domain.battery.BatteryHealthProvider>().also {
+        coEvery { it.compute(any(), any()) } returns null
+    }
+
     /** The live charge log the calibration rows observe. */
     private val chargeLog = MutableStateFlow<List<ChargeEntity>>(emptyList())
 
@@ -170,7 +174,7 @@ class TechPanelViewModelTest {
             )
         every { charges.getAllCharges() } returns chargeLog
         val settings = settings().also { coEvery { it.getBatteryCapacity() } returns capacityKwh }
-        return scoped(TechPanelViewModel(repo, avgProvider, settings, charges, com.bydmate.app.data.nativestack.kindMonitor(kind), carStatusReader(carStatus), dtcRepo(), pm25, motorPresence))
+        return scoped(TechPanelViewModel(repo, avgProvider, settings, charges, com.bydmate.app.data.nativestack.kindMonitor(kind), carStatusReader(carStatus), dtcRepo(), pm25, motorPresence, healthProvider))
     }
 
     // --- null mapping -------------------------------------------------------
@@ -375,7 +379,7 @@ class TechPanelViewModelTest {
         val avgProvider = mockk<AvgSocProvider>()
         coEvery { avgProvider.compute(any()) } returns AvgSoc(null, null)
 
-        val vm = scoped(TechPanelViewModel(repo, avgProvider, settings(), mockk(relaxed = true), com.bydmate.app.data.nativestack.kindMonitor(), carStatusReader(null), dtcRepo(), pm25Reader(null), MotorPresence()))
+        val vm = scoped(TechPanelViewModel(repo, avgProvider, settings(), mockk(relaxed = true), com.bydmate.app.data.nativestack.kindMonitor(), carStatusReader(null), dtcRepo(), pm25Reader(null), MotorPresence(), healthProvider))
         testDispatcher.scheduler.advanceUntilIdle()
 
         assertEquals(false, vm.uiState.value.autoserviceOnline)

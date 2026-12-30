@@ -135,6 +135,7 @@ class TrackingService : Service(), LocationListener {
     @Inject lateinit var vehicleKindMonitor: com.bydmate.app.data.nativestack.VehicleKindMonitor
     @Inject lateinit var counterSnapshotWriter: com.bydmate.app.data.trips.CounterSnapshotWriter
     @Inject lateinit var lastStateDao: com.bydmate.app.data.local.dao.LastStateDao
+    @Inject lateinit var batteryDailyLog: com.bydmate.app.domain.battery.BatteryDailyLog
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var pollingJob: Job? = null
@@ -1530,6 +1531,7 @@ class TrackingService : Service(), LocationListener {
                     )
                     // Odometer at the finish of energydata trips (HistoryImporter matches them).
                     odometerMarks.onReading(data.mileage, nowMs)
+                    batteryDailyLog.onSample(data, nowMs)
                     socInterpolator.onSample(
                         soc = data.soc,
                         totalElecKwh = data.totalElecConsumption,

@@ -2401,4 +2401,31 @@
     <string name="tyre_why_only_p">只能在 P 挡写入。</string>
     <string name="tyre_not_l3_title">此车辆不支持写入编号。</string>
     <string name="tyre_not_l3_text">车轮模块的应答与 Leopard 3 不一致，因此不冒险写入。编号可以查看，套装可以保存。</string>
+
+    <!-- Battery health card -->
+    <string name="health_title">电池健康</string>
+    <string name="health_good">电池健康良好</string>
+    <string name="health_good_text">目前约保有原始容量的 %1$d%%。</string>
+    <string name="health_fair">正常衰减</string>
+    <string name="health_fair_text">目前约保有原始容量的 %1$d%%。随着使用年限增加，容量下降属于正常现象。</string>
+    <string name="health_fair_cells">电芯不均衡</string>
+    <string name="health_fair_cells_text">电芯压差通常为 %1$d mV。请充电至 100%%，并在接下来几天观察压差是否减小。</string>
+    <string name="health_poor">电池需要检查</string>
+    <string name="health_poor_text">目前仅约保有原始容量的 %1$d%%。建议到服务中心检查电池。</string>
+    <string name="health_poor_cells_text">电芯压差通常为 %1$d mV，可能有电芯偏弱。建议到服务中心检查电池。</string>
+    <string name="health_check">数据不一致</string>
+    <string name="health_check_text">测量结果与 %1$.1f kWh 的电池不符。请在设置中检查电池容量。</string>
+    <string name="health_collecting">正在收集数据</string>
+    <string name="health_collecting_text">应用会在行驶中测量电池：已完成 %1$d%%。</string>
+    <string name="health_basis_trips">行驶中测得，样本数：%1$d</string>
+    <string name="health_basis_charges">充电时测得，次数：%1$d</string>
+    <string name="health_basis_energy">根据电池自身电量读数，天数：%1$d</string>
+    <string name="health_basis_soh">暂用车辆自身估算，应用测量已完成 %1$d%%</string>
+    <string name="health_label_capacity">实测容量</string>
+    <string name="health_value_capacity">%1$.1f / %2$.1f kWh</string>
+    <string name="health_label_car">车辆估算 (SoH)</string>
+    <string name="health_label_cells">常见电芯压差</string>
+    <string name="health_label_year">一年变化</string>
+    <string name="health_value_year">%1$+.1f%%</string>
+    <string name="health_hint" formatted="false">应用用车辆统计的能量除以最近半年消耗的电量百分比，并与设置中的容量比较。请在设置中填写新电池的容量。误差为几个百分点，因此请关注趋势，而不是单个百分点。零度以下的行程和满电出发的行程不计入。90% 以上为健康，80-90% 为正常衰减，低于 80% 建议检查。电芯压差在电量 20-80% 且负载较小时测量：50 mV 以内正常，达到 90 mV 建议检查。</string>
 </resources>
